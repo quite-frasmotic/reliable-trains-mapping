@@ -1,0 +1,4 @@
+__pycache__/
+*.osm.pbf
+*.md5
+.DS_Store
