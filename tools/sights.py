@@ -25,15 +25,17 @@ from station_geometry import METRES_PER_DEGREE, metres
 SPACING = 100
 # In points along the line: how long something has to stay in view, by how many metres away it is
 LONGEST_GAP = 2
-FEWEST_POINTS = ((150, 1), (400, 2), (math.inf, 4))
+FEWEST_POINTS = ((150, 1), (400, 3), (1500, 4), (math.inf, 8))
 # Of two landmarks seen within this many metres of each other, only the better one is kept
-CROWDED = 1000
+CROWDED = 3000
+# Of two that are this close together, such as a castle and its chapel, one is enough
+NEIGHBOURS = 600
 # Metres from the middle of a lake or bay to its farthest shore
 LARGEST_LAKE = 20_000
 # In metres, so that the nearest of the points where something looks as large is chosen
 FARTHEST = 1e9
 # Fewer would mean that a source has changed
-FEWEST_SIGHTS = 500
+FEWEST_SIGHTS = 100
 MIDDLE = math.cos(math.radians(54))
 
 
@@ -48,7 +50,7 @@ class Sighting:
 
     @property
     def score(self):
-        return math.log(self.landmark.languages) + 0.7 * math.log(self.look)
+        return math.log(self.landmark.languages) + 0.5 * math.log(self.look)
 
 
 def spaced(track):
@@ -134,16 +136,22 @@ class Lookout:
     def sighting(self, landmark, points, looks, lefts, distances):
         best = np.argmax(looks - distances / FARTHEST)
         side = "left" if lefts[best] else "right"
+        is_one_sided = len(set(lefts.tolist())) == 1 and not landmark.kind.is_pass
         return Sighting(int(self.links[points[best]]), float(self.shares[points[best]]),
-                        side if len(set(lefts.tolist())) == 1 else None,
+                        side if is_one_sided else None,
                         float(distances[best]), float(looks[best]), landmark)
+
+
+def is_crowded(sighting, other, length):
+    return (abs(sighting.along - other.along) * length < CROWDED
+            or metres(sighting.landmark.place, other.landmark.place) < NEIGHBOURS)
 
 
 def uncrowded(sightings, length):
     """The best ones along a line, spread out."""
     kept = []
     for sighting in sorted(sightings, key=lambda sighting: -sighting.score):
-        if all(abs(sighting.along - other.along) * length >= CROWDED for other in kept):
+        if not any(is_crowded(sighting, other, length) for other in kept):
             kept.append(sighting)
     return sorted(kept, key=lambda sighting: sighting.along)
 

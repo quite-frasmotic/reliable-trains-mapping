@@ -32,6 +32,8 @@ STEP = 30
 NEAR_TRAIN = 60
 # Metres from the line within which something is under the train
 BESIDE_TRAIN = 25
+# A building's lowest height as a share of its distance, however wide it is
+LOWEST = 0.0065
 # How much of a landmark has to show, from the top down
 SHOWN = 0.4
 # How far a hill's slopes reach from its middle, for each metre of its height
@@ -122,7 +124,7 @@ def flat(places, points):
 
 def crossed(landmark, points):
     """Where the train is on a landmark, such as a bridge, and so can't see it."""
-    if landmark.kind.is_water:
+    if landmark.kind.is_water or landmark.kind.is_pass:
         return np.zeros(len(points.latitudes), bool)
     east, north = flat(np.tile(landmark.place, (len(points.latitudes), 1)), points)
     headings = np.radians(points.headings)
@@ -152,6 +154,8 @@ def view(landmark, points, surface):
     places = nearest_parts(landmark, points)
     east, north = flat(places, points)
     distances = np.maximum(np.hypot(east, north), 1)
+    if landmark.kind.is_pass:
+        return LARGEST * (distances <= landmark.reach), east < 0, distances
     turns = (np.degrees(np.arctan2(east, north)) - points.headings + 180) % 360 - 180
     top, shown = extent(landmark, surface)
     drop = distances ** 2 / EARTH_DIAMETER * FLATTENING
@@ -160,7 +164,8 @@ def view(landmark, points, surface):
     elif landmark.kind.is_hill:
         sizes = (top - drop - points.eyes) / distances
     else:
-        sizes = landmark.height / distances
+        sizes = math.sqrt(landmark.height * landmark.kind.width) / distances
+        sizes[landmark.height / distances < LOWEST] = 0
     rises = (top - shown - drop - points.eyes) / distances
     seen = sizes >= (0 if landmark.kind.is_water else landmark.kind.smallest)
     seen &= (np.abs(turns) > BLIND) & (np.abs(turns) < 180 - BLIND)

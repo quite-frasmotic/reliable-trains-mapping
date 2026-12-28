@@ -28,7 +28,7 @@ def number(text):
 
 class Drawing:
     def __init__(self):
-        self.is_standing = self.has_outline = False
+        self.is_standing = self.has_outline = self.is_ruin = False
         self.height = 0
         self.ways = set()
 
@@ -37,6 +37,7 @@ class Drawing:
         if is_standing(tags):
             self.is_standing = True
             self.has_outline |= not thing.is_node()
+        self.is_ruin |= tags.get("ruins", "no") != "no" or tags.get("historic") in BURIED
         self.height = max(self.height, number(tags.get("height", "")))
         if thing.is_way():
             self.ways.add(thing.id)

@@ -28,11 +28,14 @@ Each station has a file named after its three-letter code, such as
 
 Nobody picks them. A landmark has to:
 
-- be a kind that can be seen from a train, with enough languages of Wikipedia writing about it. The
-  rules are in `tools/sight_landmarks.py`
+- be a kind that can be seen from a train, with pages in at least 12 languages of Wikipedia, or
+  more for common kinds. The rules are in `tools/sight_landmarks.py`
 - still be standing on OpenStreetMap
-- look large enough, with no hill, wood or building on the way, for a few hundred metres of line
-- be the best one within a kilometre
+- look larger than the moon, with no hill, wood or building on the way, for most of a kilometre of
+  line unless it's close
+- be the best one within three kilometres
+
+Mountain passes only count where the train goes through them.
 
 It can still be wrong, such as where trees have grown since the heights were measured.
 
