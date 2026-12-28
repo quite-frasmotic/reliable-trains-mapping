@@ -1,4 +1,4 @@
-"""Flat geometry in metres, for station_maps.py."""
+"""Flat geometry in metres."""
 
 import math
 
@@ -16,6 +16,13 @@ def projector(origin):
         east = (place[1] - longitude) * METRES_PER_DEGREE * narrowing
         return north, east
     return project
+
+
+def metres(start, end):
+    """Between two nearby (latitude, longitude) places."""
+    north = (end[0] - start[0]) * METRES_PER_DEGREE
+    east = (end[1] - start[1]) * METRES_PER_DEGREE * math.cos(math.radians(start[0]))
+    return math.hypot(north, east)
 
 
 def sides(line):

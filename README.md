@@ -1,7 +1,8 @@
 # Station maps
 
 Maps of the platforms at every railway station in Great Britain, and the ways to walk between
-them. They're made from [OpenStreetMap](https://www.openstreetmap.org) every Monday.
+them. There are also the landmarks that can be seen from each line. They're made from open data
+every Monday.
 
 Each station has a file named after its three-letter code, such as
 `https://quite-frasmotic.github.io/station-maps/v1/BRI.json`:
@@ -14,20 +15,51 @@ Each station has a file named after its three-letter code, such as
   2 escalator, 3 escalator that goes either way, 4 lift
 - `entrances`: nodes, with the main one first
 
-Something wrong or missing? Correct it on OpenStreetMap, and it will be here the week after.
+`sights.json` has the landmarks:
 
-To make the maps yourself, get
-[Great Britain's extract](https://download.geofabrik.de/europe/great-britain.html), then:
+- `sights`: each one's `id` on Wikidata, `name`, `note`, English Wikipedia `article` and `place`
+- `links`: the line `between` two neighbouring stations, in `metres`, and the `sights` on the way.
+  Each is a number in the list above, the `fraction` of the way where it's best seen, how many
+  `metres` away it is, and its `side`, unless it changes
+
+## How landmarks are chosen
+
+Nobody picks them. A landmark has to:
+
+- be a kind that can be seen from a train, with enough languages of Wikipedia writing about it. The
+  rules are in `tools/sight_landmarks.py`
+- still be standing on OpenStreetMap
+- look large enough, with no hill, wood or building on the way, for a few hundred metres of line
+- be the best one within a kilometre
+
+It can still be wrong, such as where trees have grown since the heights were measured.
+
+Something wrong or missing? Correct it on [OpenStreetMap](https://www.openstreetmap.org) or
+[Wikidata](https://www.wikidata.org), and it will be here the week after.
+
+## Making them yourself
+
+Get [Great Britain's extract](https://download.geofabrik.de/europe/great-britain.html), then:
 
 ```sh
-pip install osmium
+pip install imagecodecs numpy osmium scipy tifffile
 python tools/station_maps.py great-britain-latest.osm.pbf stations.json maps
+python tools/sights.py great-britain-latest.osm.pbf stations.json heights sights.json
 ```
 
-This takes about 10 minutes, 5 GB of memory and 4 GB of disk.
+The maps take about 10 minutes, 5 GB of memory and 4 GB of disk. The sights take about 10 minutes
+too, and download 2 GB of heights the first time.
 
-The maps are under the [Open Database Licence](https://opendatacommons.org/licenses/odbl/1-0/),
+## Licences
+
+The maps and sights are under the [Open Database Licence][odbl],
 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). `stations.json` comes from
 NaPTAN, which contains public sector information licensed under the
-[Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/),
-with a few places from OpenStreetMap.
+[Open Government Licence v3.0][ogl], with a few places from OpenStreetMap.
+
+Landmarks come from Wikidata, which is in the public domain. Whether they're in view is worked out
+from modified Copernicus data: © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018,
+provided under COPERNICUS by the European Union and ESA; all rights reserved.
+
+[odbl]: https://opendatacommons.org/licenses/odbl/1-0/
+[ogl]: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
