@@ -50,7 +50,7 @@ jobs:
           git add maps sights.json
           git diff --cached --quiet || git commit --message "Update station maps"
           git push
-      - run: mkdir site && cp -r maps site/v1 && cp sights.json site/v1
+      - run: python tools/publish.py maps sights.json site/v1
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site

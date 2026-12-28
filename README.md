@@ -22,6 +22,8 @@ Each station has a file named after its three-letter code, such as
   Each is a number in the list above, the `fraction` of the way where it's best seen, how many
   `metres` away it is, and its `side`, unless it changes
 
+`index.json` has a version for each file, which changes when the file does.
+
 ## How landmarks are chosen
 
 Nobody picks them. A landmark has to:
