@@ -5,7 +5,7 @@ them. There are also the landmarks that can be seen from each line. They're made
 every Monday.
 
 Each station has a file named after its three-letter code, such as
-`https://quite-frasmotic.github.io/station-maps/v1/BRI.json`:
+`https://quite-frasmotic.github.io/reliable-trains-mapping/v1/BRI.json`:
 
 - `middle`: the station's latitude and longitude. All other places are in millionths of a degree
   north and east of it, one after another
