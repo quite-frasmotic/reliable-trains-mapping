@@ -24,6 +24,9 @@ Each station has a file named after its three-letter code, such as
 
 `index.json` has a version for each file, which changes when the file does.
 
+`ticket-machines.json`, only in this repository, lists the stations where OpenStreetMap has a
+machine that sells train tickets. Others may have one too. It was made on 26 December 2026.
+
 ## How landmarks are chosen
 
 Nobody picks them. A landmark has to:
@@ -57,7 +60,7 @@ too, and download 2 GB of heights the first time.
 
 ## Licences
 
-The maps and sights are under the [Open Database Licence][odbl],
+The maps, sights and ticket machines are under the [Open Database Licence][odbl],
 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). `stations.json` comes from
 NaPTAN, which contains public sector information licensed under the
 [Open Government Licence v3.0][ogl], with a few places from OpenStreetMap.
